@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07172d">
+<link rel="manifest" href="manifest.json">
+<title>ForexSignalRobot AI</title>
+<style>
+:root{color-scheme:dark;--bg:#07172d;--panel:#102943;--line:#254765;--muted:#9bb5ce;--blue:#39b9ff;--green:#40d99a;--red:#ff7777;--amber:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#07172d,#0a203a);color:#edf6ff;font:15px system-ui,Segoe UI,Arial}
+main{max-width:900px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pill{border:1px solid #28634f;color:var(--green);border-radius:30px;padding:6px 10px;font-size:11px;font-weight:700}
+.panel{background:#102943;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:14px}
+h2{font-size:15px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:#0a2038;border-radius:12px;padding:12px}.metric small{color:var(--muted);display:block}.metric strong{font-size:20px;display:block;margin-top:5px}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 5px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#091e34;color:#edf6ff;width:100%}
+button{background:#087bb9;border:0;font-weight:700;cursor:pointer}button.secondary{background:#1b3b58}button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.signal{font-size:24px;font-weight:800}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--amber)}
+.muted{color:var(--muted);font-size:12px}.status{font-size:12px;color:var(--muted);margin-top:9px;white-space:pre-wrap}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+.scroll{overflow:auto}.note{font-size:12px;line-height:1.5;color:var(--muted)}
+a{color:var(--blue)}.foot{padding:18px 4px;color:var(--muted);font-size:11px;line-height:1.5}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<header class="top">
+ <div><h1>🤖 ForexSignalRobot AI</h1><div class="sub">MT5 Android companion · Educational market monitor</div></div>
+ <span class="pill">DEMO SIGNALS ONLY</span>
+</header>
+<section class="panel">
+ <h2>Connect market data</h2>
+ <label for="apikey">Twelve Data API key</label>
+ <input id="apikey" type="password" placeholder="Paste your API key here" autocomplete="off">
+ <div class="row" style="margin-top:9px"><button id="saveKey">Save key on this device</button><button class="secondary" id="forgetKey">Forget key</button></div>
+ <div class="row"><div><label for="symbol">Forex pair</label><select id="symbol"><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>USD/CHF</option><option>AUD/USD</option><option>USD/CAD</option><option>NZD/USD</option><option>EUR/GBP</option><option>EUR/JPY</option><option>GBP/JPY</option></select></div><div><label for="interval">Timeframe</label><select id="interval"><option value="15min">M15</option><option value="1h">H1</option><option value="4h">H4</option><option value="1day">D1</option></select></div></div>
+ <button id="analyse" style="margin-top:12px">Fetch data &amp; analyse</button>
+ <div id="status" class="status">Add your market-data API key, then fetch data when you want an update.</div>
+</section>
+<section class="panel"><h2>Market dashboard</h2><div class="grid">
+ <div class="metric"><small>Educational signal</small><strong id="signal" class="signal wait">WAIT</strong></div>
+ <div class="metric"><small>Latest price</small><strong id="price">—</strong></div>
+ <div class="metric"><small>MA 50</small><strong id="ma">—</strong></div>
+ <div class="metric"><small>RSI (14)</small><strong id="rsi">—</strong></div>
+ <div class="metric"><small>MACD</small><strong id="macd">—</strong></div>
+ <div class="metric"><small>Pair / timeframe</small><strong id="pair">EUR/USD · M15</strong></div>
+ <div class="metric"><small>Signal checks</small><strong id="checks">0 / 3</strong></div>
+ <div class="metric"><small>Data candles</small><strong id="candles">—</strong></div>
+</div><p id="reason" class="note">A signal appears only when the MA50, RSI and MACD checks agree. Otherwise the dashboard displays WAIT.</p></section>
+<section class="panel"><h2>Signal history &amp; demo accuracy</h2><div class="row"><div class="metric"><small>Tracked signals</small><strong id="tracked">0</strong></div><div class="metric"><small>Correct at check</small><strong id="accuracy">—</strong></div></div><div class="scroll"><table><thead><tr><th>Time</th><th>Pair</th><th>Signal</th><th>Entry</th><th>4-candle check</th></tr></thead><tbody id="history"><tr><td colspan="5">No signals yet</td></tr></tbody></table></div><button class="secondary" id="clearHistory" style="margin-top:10px">Clear local history</button></section>
+<section class="panel"><h2>Notifications</h2><button id="sound">Enable sound notification</button><p class="note">Sound plays after you fetch and analyse data. This dashboard does not run continuous background monitoring.</p></section>
+<div class="foot">Educational demonstration only. Not financial advice, not a broker, and not connected to your MT5 account. Signals are rule-based indicator examples, not guaranteed predictions. Use demo learning only; never rely on these signals to make money decisions.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let soundOn=false,lastSignal='WAIT';
+$('apikey').value=localStorage.getItem('fsrai_key')||'';
+$('saveKey').onclick=()=>{localStorage.setItem('fsrai_key',$('apikey').value.trim());$('status').textContent='API key saved on this device.'};
+$('forgetKey').onclick=()=>{localStorage.removeItem('fsrai_key');$('apikey').value='';$('status').textContent='Saved key removed from this browser.'};
+$('sound').onclick=()=>{soundOn=true;$('sound').textContent='Sound notifications enabled';};
+$('clearHistory').onclick=()=>{localStorage.removeItem('fsrai_history');renderHistory();};
+function history(){try{return JSON.parse(localStorage.getItem('fsrai_history')||'[]')}catch{return[]}}
+function renderHistory(){const h=history();$('tracked').textContent=h.length;const done=h.filter(x=>x.result);$('accuracy').textContent=done.length?Math.round(done.filter(x=>x.result==='Correct').length/done.length*100)+'%':'—';$('history').innerHTML=h.length?h.slice().reverse().map(x=>'<tr><td>'+new Date(x.time).toLocaleString()+'</td><td>'+x.pair+'</td><td>'+x.signal+'</td><td>'+x.price+'</td><td>'+ (x.result||'Pending')+'</td></tr>').join(''):'<tr><td colspan="5">No signals yet</td></tr>'}
+function avg(a){return a.reduce((s,x)=>s+x,0)/a.length}
+function rsi(closes){let gains=0,losses=0;for(let i=closes.length-14;i<closes.length;i++){let d=closes[i]-closes[i-1];if(d>0)gains+=d;else losses-=d}if(!losses)return 100;return 100-100/(1+(gains/14)/(losses/14))}
+function ema(values,p){let k=2/(p+1),v=values.slice(0,p).reduce((a,b)=>a+b,0)/p;for(let i=p;i<values.length;i++)v=values[i]*k+v*(1-k);return v}
+function macd(values){const fast=ema(values,12),slow=ema(values,26);return fast-slow}
+$('analyse').onclick=async()=>{const key=$('apikey').value.trim();if(!key){$('status').textContent='Please add your Twelve Data API key first.';return}const pair=$('symbol').value,interval=$('interval').value;$('pair').textContent=pair+' · '+interval.toUpperCase();$('status').textContent='Fetching latest candles…';$('analyse').disabled=true;try{const symbol=pair.replace('/','%2F');const url='https://api.twelvedata.com/time_series?symbol='+symbol+'&interval='+interval+'&outputsize=100&apikey='+encodeURIComponent(key);const res=await fetch(url);const data=await res.json();if(!res.ok||data.status==='error'||!data.values)throw new Error(data.message||'Market data unavailable');const candles=data.values.slice().reverse(),closes=candles.map(c=>Number(c.close)),price=closes.at(-1),ma=avg(closes.slice(-50)),rv=rsi(closes),mv=macd(closes);const buy=price>ma&&rv>50&&mv>0,sell=price<ma&&rv<50&&mv<0,signal=buy?'BUY':sell?'SELL':'WAIT';$('signal').textContent=signal;$('signal').className='signal '+signal.toLowerCase();$('price').textContent=price.toFixed(5);$('ma').textContent=ma.toFixed(5);$('rsi').textContent=rv.toFixed(1);$('macd').textContent=mv.toFixed(6);$('checks').textContent=(buy||sell?'3':'0')+' / 3';$('candles').textContent=closes.length;$('reason').textContent=signal==='WAIT'?'The three indicator conditions do not all agree. WAIT is shown.':signal+' conditions agree across price vs MA50, RSI and MACD. Educational example only.';const h=history();if(signal!=='WAIT'&&signal!==lastSignal){h.push({time:Date.now(),pair,signal,price,result:''});localStorage.setItem('fsrai_history',JSON.stringify(h.slice(-40)));if(soundOn){try{const ctx=new AudioContext(),o=ctx.createOscillator();o.connect(ctx.destination);o.frequency.value=signal==='BUY'?740:420;o.start();o.stop(ctx.currentTime+.18)}catch{}}}lastSignal=signal;for(const item of h){if(!item.result&&item.pair===pair){const oldIndex=candles.findIndex(c=>new Date(c.datetime).getTime()>=item.time);if(oldIndex>=0&&candles.length-1-oldIndex>=4){const future=closes[Math.min(oldIndex+4,closes.length-1)];item.result=(item.signal==='BUY'?future>Number(item.price):future<Number(item.price))?'Correct':'Not correct'}}}localStorage.setItem('fsrai_history',JSON.stringify(h));renderHistory();$('status').textContent='Updated successfully. Last candle: '+candles.at(-1).datetime;}catch(e){$('status').textContent='Could not update: '+e.message+' Check the API key, pair and plan limits.'}finally{$('analyse').disabled=false}};
+renderHistory();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+</script></body></html>
