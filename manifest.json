@@ -1,0 +1,9 @@
+{
+  "name": "ForexSignalRobot AI",
+  "short_name": "ForexSignalAI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07172d",
+  "theme_color": "#07172d",
+  "description": "Educational forex indicator dashboard with demo signals"
+}
